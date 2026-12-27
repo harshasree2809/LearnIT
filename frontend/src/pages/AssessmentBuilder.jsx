@@ -43,12 +43,13 @@ function AssessmentBuilder() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [confirmState, setConfirmState] = useState(null);
+  const [busyQuestionId, setBusyQuestionId] = useState(null);
 
   const token = localStorage.getItem('token');
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
-  const loadAssessment = useCallback(async () => {
-    setIsLoading(true);
+  const loadAssessment = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setIsLoading(true);
     setError('');
     try {
       const res = await axios.get(
@@ -80,7 +81,7 @@ function AssessmentBuilder() {
       }
       setError(err.response?.data?.message || 'Unable to load assessment.');
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, [assessmentId, navigate, token]);
 
@@ -98,7 +99,11 @@ function AssessmentBuilder() {
         authHeaders
       );
       setMessage(res.data.message);
-      loadAssessment();
+      if (res.data.assessment) {
+        setAssessment((prev) =>
+          prev ? { ...prev, published: res.data.assessment.published } : prev
+        );
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update publish status.');
     }
@@ -124,8 +129,16 @@ function AssessmentBuilder() {
         authHeaders
       );
       setMessage(res.data.message);
+      if (Array.isArray(res.data.questions)) {
+        const added = res.data.questions.map((q) => ({
+          ...q,
+          id: q.id || q._id,
+        }));
+        setQuestions((prev) => [...prev, ...added]);
+      } else {
+        loadAssessment({ silent: true });
+      }
       setStatusFilter('pending'); // Jump straight to the Review Queue!
-      loadAssessment();
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -136,24 +149,36 @@ function AssessmentBuilder() {
     }
   };
 
-  // --- Step 3: Approve / Reject AI Questions ---
+  // --- Step 3: Approve / Reject AI Questions (updates in place — zero refresh!) ---
   const handleQuestionStatus = async (questionId, nextStatus) => {
     setMessage('');
     setError('');
+    setBusyQuestionId(questionId);
     try {
-      await axios.patch(
+      const res = await axios.patch(
         `${API_URL}/api/questions/${questionId}`,
         { status: nextStatus },
         authHeaders
+      );
+      const updated = res.data?.question;
+      setQuestions((prev) =>
+        prev.map((q) =>
+          q.id === questionId
+            ? updated
+              ? { ...q, ...updated, id: updated.id || updated._id || q.id }
+              : { ...q, status: nextStatus }
+            : q
+        )
       );
       setMessage(
         nextStatus === 'approved'
           ? 'Question approved! It can now appear in the published assessment.'
           : 'Question rejected. It will not be shown to students.'
       );
-      loadAssessment();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update question status.');
+    } finally {
+      setBusyQuestionId(null);
     }
   };
 
@@ -192,22 +217,38 @@ function AssessmentBuilder() {
 
     try {
       if (editingQuestionId) {
-        await axios.patch(
+        const res = await axios.patch(
           `${API_URL}/api/questions/${editingQuestionId}`,
           payload,
           authHeaders
         );
+        const updated = res.data?.question;
+        if (updated) {
+          setQuestions((prev) =>
+            prev.map((q) =>
+              q.id === editingQuestionId
+                ? { ...q, ...updated, id: updated.id || updated._id || q.id }
+                : q
+            )
+          );
+        }
         setMessage('Question updated!');
       } else {
-        await axios.post(
+        const res = await axios.post(
           `${API_URL}/api/assessments/${assessmentId}/questions/manual`,
           payload,
           authHeaders
         );
+        if (res.data?.question) {
+          const created = res.data.question;
+          setQuestions((prev) => [
+            ...prev,
+            { ...created, id: created.id || created._id },
+          ]);
+        }
         setMessage('Manual question added and approved!');
       }
       resetForm();
-      loadAssessment();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save question.');
     }
@@ -246,9 +287,13 @@ function AssessmentBuilder() {
             {},
             authHeaders
           );
+          setQuestions((prev) =>
+            prev.map((q) =>
+              q.status === 'pending' ? { ...q, status: 'approved' } : q
+            )
+          );
           setMessage(res.data.message);
           setStatusFilter('approved');
-          loadAssessment();
         } catch (err) {
           setError(
             err.response?.data?.message || 'Failed to approve all questions.'
@@ -268,12 +313,15 @@ function AssessmentBuilder() {
         setConfirmState(null);
         setMessage('');
         setError('');
+        setBusyQuestionId(qId);
         try {
           await axios.delete(`${API_URL}/api/questions/${qId}`, authHeaders);
+          setQuestions((prev) => prev.filter((q) => q.id !== qId));
           setMessage('Question deleted.');
-          loadAssessment();
         } catch (err) {
           setError(err.response?.data?.message || 'Failed to delete question.');
+        } finally {
+          setBusyQuestionId(null);
         }
       },
     });
@@ -706,7 +754,14 @@ function AssessmentBuilder() {
         ) : (
           <div className="instructor-list">
             {filteredQuestions.map((q, index) => (
-              <article key={q.id} className="card question-card">
+              <article
+                key={q.id}
+                className="card question-card"
+                style={{
+                  opacity: busyQuestionId === q.id ? 0.65 : 1,
+                  transition: 'opacity 0.18s ease',
+                }}
+              >
                 <div className="instructor-card-top">
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="topic-header" style={{ marginBottom: '8px' }}>
@@ -731,6 +786,7 @@ function AssessmentBuilder() {
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
+                        disabled={busyQuestionId === q.id}
                         onClick={() => handleQuestionStatus(q.id, 'approved')}
                       >
                         Approve
@@ -740,6 +796,7 @@ function AssessmentBuilder() {
                       <button
                         type="button"
                         className="btn btn-outline btn-sm"
+                        disabled={busyQuestionId === q.id}
                         onClick={() => handleQuestionStatus(q.id, 'rejected')}
                       >
                         Reject
@@ -748,6 +805,7 @@ function AssessmentBuilder() {
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
+                      disabled={busyQuestionId === q.id}
                       onClick={() => handleEditQuestion(q)}
                     >
                       Edit
@@ -755,6 +813,7 @@ function AssessmentBuilder() {
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"
+                      disabled={busyQuestionId === q.id}
                       onClick={() => handleDeleteQuestion(q.id)}
                     >
                       Delete

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { downloadCsv } from '../utils/exportCsv';
@@ -40,8 +40,10 @@ function StudentDashboard() {
   const savedUser = getSavedUser();
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
+  const hasLoadedRef = useRef(false);
+
   const loadData = useCallback(async () => {
-    setIsLoading(true);
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError('');
     try {
       const [enrolledRes, publishedRes, instRes, analyticsRes] =
@@ -67,6 +69,7 @@ function StudentDashboard() {
           'Unable to connect to the backend server. Please refresh or try again.'
       );
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [navigate, token]);

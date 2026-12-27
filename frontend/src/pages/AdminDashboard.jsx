@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AnimatedCounter, CatMascot, FoxMascot } from '../components/Mascot';
@@ -23,8 +23,10 @@ function AdminDashboard() {
   const token = localStorage.getItem('token');
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
+  const hasLoadedRef = useRef(false);
+
   const loadData = useCallback(async () => {
-    setIsLoading(true);
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError('');
     try {
       const [statsRes, instRes, studRes, courseRes] = await Promise.all([
@@ -58,6 +60,7 @@ function AdminDashboard() {
           'Unable to load admin dashboard data. Make sure the backend is running.'
       );
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [navigate, token]);

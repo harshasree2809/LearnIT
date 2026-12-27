@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { getSavedUser } from '../utils/auth';
@@ -31,8 +31,10 @@ function InstructorDashboard() {
   const token = localStorage.getItem('token');
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
+  const hasLoadedRef = useRef(false);
+
   const loadDashboard = useCallback(async () => {
-    setIsLoading(true);
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError('');
     try {
       // Always fetch the latest instructor status from MongoDB
@@ -64,6 +66,7 @@ function InstructorDashboard() {
       }
       setError('Unable to load your dashboard.');
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [navigate, token]);

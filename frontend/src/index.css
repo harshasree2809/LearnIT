@@ -1589,6 +1589,8 @@ input {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  background: #ffffff;
+  contain: layout style paint;
 }
 
 .option-grid {
@@ -2358,10 +2360,11 @@ h1, h2, h3, .logo {
 /* Soft Auth Background + Floating Mascot Over Card */
 .auth-page {
   position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 85% 10%, #ddd6fe 0%, transparent 38%),
-              radial-gradient(circle at 12% 85%, #bfdbfe 0%, transparent 38%),
-              linear-gradient(180deg, #f3f1ff 0%, #eef2ff 100%);
+  overflow-x: clip;
+  background-color: #f2f0ff;
+  background-image: radial-gradient(circle at 85% 10%, #ddd6fe 0%, transparent 38%),
+                    radial-gradient(circle at 12% 85%, #bfdbfe 0%, transparent 38%),
+                    linear-gradient(180deg, #f3f1ff 0%, #eef2ff 100%);
 }
 
 .login-mascot-wrapper {

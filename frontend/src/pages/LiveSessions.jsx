@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { getSavedUser } from '../utils/auth';
@@ -44,8 +44,10 @@ function LiveSessions() {
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
   const isInstructor = savedUser?.role === 'instructor';
 
+  const hasLoadedRef = useRef(false);
+
   const loadSessions = useCallback(async () => {
-    setIsLoading(true);
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError('');
     try {
       const res = await axios.get(`${API_URL}/api/live-sessions`, authHeaders);
@@ -57,6 +59,7 @@ function LiveSessions() {
       }
       setError(err.response?.data?.message || 'Unable to load live sessions.');
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [navigate, token]);

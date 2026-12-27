@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { downloadCsv } from '../utils/exportCsv';
@@ -80,8 +80,10 @@ function CourseDetails() {
   const savedUser = getSavedUser();
   const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
 
+  const hasLoadedRef = useRef(false);
+
   const loadCoursePage = useCallback(async () => {
-    setIsLoading(true);
+    if (!hasLoadedRef.current) setIsLoading(true);
     setError('');
     setMaterialsBlockedMsg('');
     try {
@@ -148,6 +150,7 @@ function CourseDetails() {
       }
       setError(err.response?.data?.message || 'Unable to load course.');
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   }, [courseId, navigate, token]);
