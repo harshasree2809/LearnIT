@@ -2239,7 +2239,7 @@ h1, h2, h3, .logo {
   overflow: hidden;
   background: linear-gradient(135deg, #121036 0%, #241b66 48%, #4c35c7 100%);
   color: #ffffff;
-  padding: 78px 0 82px;
+  padding: 44px 0 48px;
   border-bottom: none;
 }
 
@@ -2247,15 +2247,15 @@ h1, h2, h3, .logo {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.2fr 0.8fr;
   align-items: center;
-  gap: 36px;
+  gap: 28px;
 }
 
 .hero-learnit .hero-content {
   margin: 0;
   text-align: left;
-  max-width: 620px;
+  max-width: 640px;
 }
 
 .hero-learnit .hero-pill {
@@ -2263,13 +2263,14 @@ h1, h2, h3, .logo {
   color: #e0e7ff;
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px);
+  margin-bottom: 16px;
 }
 
 .hero-learnit h1 {
   color: #ffffff;
-  font-size: 3.1rem;
-  line-height: 1.12;
-  margin-bottom: 18px;
+  font-size: clamp(2.2rem, 3.6vw, 2.75rem);
+  line-height: 1.14;
+  margin-bottom: 14px;
 }
 
 .hero-gradient-text {
@@ -2281,6 +2282,8 @@ h1, h2, h3, .logo {
 
 .hero-learnit .hero-subtitle {
   color: #dbeafe;
+  font-size: 1.02rem;
+  margin-bottom: 22px;
 }
 
 .hero-learnit .hero-actions {
@@ -2301,7 +2304,8 @@ h1, h2, h3, .logo {
 .hero-learnit .hero-highlights {
   justify-content: flex-start;
   color: #c7d2fe;
-  margin-top: 36px;
+  margin-top: 24px;
+  font-size: 0.9rem;
 }
 
 .hero-learnit .hero-dot {
@@ -2315,7 +2319,7 @@ h1, h2, h3, .logo {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 6px 12px;
 }
 
 .hero-mascot-halo {

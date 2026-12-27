@@ -217,7 +217,7 @@ function Home() {
 
           <div className="hero-mascot-stage">
             <div className="hero-mascot-halo hero-mascot-art-halo">
-              <CatMascot mood="study" size={340} />
+              <CatMascot mood="study" size={292} />
             </div>
             <span className="hero-mascot-badge">Your AI Study Companion</span>
           </div>
