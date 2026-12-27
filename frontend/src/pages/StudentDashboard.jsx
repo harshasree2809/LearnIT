@@ -29,6 +29,8 @@ function StudentDashboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [levelFilter, setLevelFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [topicCourseFilter, setTopicCourseFilter] = useState('');
+  const [analyticsSection, setAnalyticsSection] = useState('topics'); // 'topics' | 'recommendations' | 'history'
 
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -463,154 +465,313 @@ function StudentDashboard() {
             </div>
           )
         ) : activeTab === 'analytics' ? (
-          <div className="instructor-list">
-            {/* Topic-Wise Performance */}
-            <div className="card">
-              <h2 style={{ marginBottom: '14px' }}>Topic-Wise Performance</h2>
-              {analytics.topicAverages.length === 0 ? (
-                <p className="mini-subtext">
-                  Take a quiz or assessment to see your topic-wise strengths and
-                  weak areas.
-                </p>
-              ) : (
-                <div className="instructor-list">
-                  {analytics.topicAverages.map((tp) => (
-                    <div key={tp.topic} className="topic-perf-row">
-                      <div className="course-progress-header">
-                        <strong>{tp.topic}</strong>
-                        <span>
-                          {tp.correct}/{tp.total} ({tp.percentage}%)
-                        </span>
-                      </div>
-                      <div className="progress-track">
-                        <div
-                          className="progress-fill"
-                          style={{
-                            width: `${tp.percentage}%`,
-                            background:
-                              tp.percentage < 50
-                                ? '#ef4444'
-                                : 'linear-gradient(90deg, #10b981, #3b5bdb)',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+          (() => {
+            const topicCourses = Array.from(
+              new Map(
+                analytics.topicAverages
+                  .filter((tp) => tp.courseId && tp.courseTitle)
+                  .map((tp) => [tp.courseId, tp.courseTitle])
+              ).entries()
+            );
+            const visibleTopics = topicCourseFilter
+              ? analytics.topicAverages.filter(
+                  (tp) => tp.courseId === topicCourseFilter
+                )
+              : analytics.topicAverages;
+            const visibleRecs = topicCourseFilter
+              ? analytics.recommendations.filter(
+                  (rec) => String(rec.course?._id || '') === topicCourseFilter
+                )
+              : analytics.recommendations;
+            const visibleResults = topicCourseFilter
+              ? analytics.recentResults.filter(
+                  (r) => String(r.courseId || '') === topicCourseFilter
+                )
+              : analytics.recentResults;
 
-            {/* Personalized Recommendations */}
-            {analytics.recommendations.length > 0 && (
-              <div className="card rec-card">
-                <h2 style={{ marginBottom: '12px', color: '#92400e' }}>
-                  Personalized Recommendations (&lt;50% Topics)
-                </h2>
-                <div className="instructor-list">
-                  {analytics.recommendations.map((rec) => (
-                    <div key={rec._id} className="rec-item">
-                      <div className="instructor-card-top">
-                        <strong>
-                          {rec.topic} ({rec.percentage}%) — {rec.course?.title}
-                        </strong>
-                        {rec.course?._id && (
-                          <Link
-                            to={`/courses/${rec.course._id}`}
-                            className="btn btn-outline btn-sm"
-                          >
-                            Review Materials
-                          </Link>
-                        )}
-                      </div>
-                      <p style={{ marginTop: '6px' }}>{rec.message}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            return (
+              <div className="analytics-shell">
+                {/* Sleek Sub-Tabs + Course Filter Toolbar */}
+                <div className="analytics-toolbar">
+                  <div className="analytics-subtabs" role="tablist">
+                    <button
+                      type="button"
+                      className={`analytics-subtab ${analyticsSection === 'topics' ? 'active' : ''}`}
+                      onClick={() => setAnalyticsSection('topics')}
+                    >
+                      Topics ({visibleTopics.length})
+                    </button>
+                    <button
+                      type="button"
+                      className={`analytics-subtab ${analyticsSection === 'recommendations' ? 'active' : ''}`}
+                      onClick={() => setAnalyticsSection('recommendations')}
+                    >
+                      Recommendations ({visibleRecs.length})
+                    </button>
+                    <button
+                      type="button"
+                      className={`analytics-subtab ${analyticsSection === 'history' ? 'active' : ''}`}
+                      onClick={() => setAnalyticsSection('history')}
+                    >
+                      Score History ({visibleResults.length})
+                    </button>
+                  </div>
 
-            {/* Scores History Table + CSV Export */}
-            <div className="card table-card">
-              <div className="table-header-bar">
-                <h2>Assessment Score History</h2>
-                {analytics.recentResults.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={handleExportResults}
-                  >
-                    Export CSV
-                  </button>
+                  <div className="analytics-toolbar-right">
+                    {topicCourses.length > 0 && (
+                      <select
+                        className="form-input analytics-course-select"
+                        value={topicCourseFilter}
+                        onChange={(e) => setTopicCourseFilter(e.target.value)}
+                        aria-label="Filter analytics by course"
+                      >
+                        <option value="">All Courses ({topicCourses.length})</option>
+                        {topicCourses.map(([id, title]) => (
+                          <option key={id} value={id}>
+                            {title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    {analyticsSection === 'history' &&
+                      visibleResults.length > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={handleExportResults}
+                        >
+                          Export CSV
+                        </button>
+                      )}
+                  </div>
+                </div>
+
+                {/* VIEW 1: Topic-Wise Performance (clean 2-column grid) */}
+                {analyticsSection === 'topics' && (
+                  <div className="card analytics-panel">
+                    {visibleTopics.length === 0 ? (
+                      <p className="mini-subtext">
+                        Take a quiz or assessment to see your topic-wise strengths
+                        and weak areas.
+                      </p>
+                    ) : (
+                      <div className="topic-grid-2">
+                        {visibleTopics.map((tp) => {
+                          const isWeak = tp.percentage < 50;
+                          const isMastered = tp.percentage >= 80;
+                          const tierClass = isWeak
+                            ? 'tier-weak'
+                            : isMastered
+                              ? 'tier-mastered'
+                              : 'tier-improve';
+                          const tierLabel = isWeak
+                            ? 'Needs Review'
+                            : isMastered
+                              ? 'Mastered'
+                              : 'Improving';
+
+                          return (
+                            <div
+                              key={`${tp.courseId || 'c'}-${tp.topic}`}
+                              className={`topic-tile ${tierClass}`}
+                            >
+                              <div className="topic-tile-top">
+                                <strong className="topic-tile-name">
+                                  {tp.topic}
+                                </strong>
+                                <span className={`topic-tile-pct ${tierClass}`}>
+                                  {tp.percentage}%
+                                </span>
+                              </div>
+                              <div className="topic-tile-meta">
+                                <div className="topic-tile-badges">
+                                  {tp.courseTitle &&
+                                    (tp.courseId ? (
+                                      <Link
+                                        to={`/courses/${tp.courseId}`}
+                                        className="topic-course-badge"
+                                      >
+                                        {tp.courseTitle}
+                                      </Link>
+                                    ) : (
+                                      <span className="topic-course-badge">
+                                        {tp.courseTitle}
+                                      </span>
+                                    ))}
+                                  <span className={`topic-tier-pill ${tierClass}`}>
+                                    {tierLabel}
+                                  </span>
+                                </div>
+                                <span className="topic-tile-frac">
+                                  {tp.correct}/{tp.total} correct
+                                </span>
+                              </div>
+                              <div className="progress-track">
+                                <div
+                                  className="progress-fill"
+                                  style={{
+                                    width: `${tp.percentage}%`,
+                                    background: isWeak
+                                      ? 'linear-gradient(90deg, #ef4444, #f97316)'
+                                      : isMastered
+                                        ? 'linear-gradient(90deg, #10b981, #059669)'
+                                        : 'linear-gradient(90deg, #6366f1, #3b82f6)',
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* VIEW 2: Personalized Recommendations (aligned 2-column cards) */}
+                {analyticsSection === 'recommendations' && (
+                  <div className="card analytics-panel">
+                    {visibleRecs.length === 0 ? (
+                      <p className="mini-subtext">
+                        No recommendations for this course yet. Take a quiz to get
+                        personalized study tips!
+                      </p>
+                    ) : (
+                      <div className="rec-grid-2">
+                        {visibleRecs.map((rec) => {
+                          const tier =
+                            rec.tier ||
+                            (rec.percentage < 50
+                              ? 'needs_review'
+                              : rec.percentage >= 80
+                                ? 'mastered'
+                                : 'improve');
+                          const badgeText =
+                            tier === 'needs_review'
+                              ? 'Needs Review'
+                              : tier === 'mastered'
+                                ? 'Mastered'
+                                : 'Keep Improving';
+                          const badgeClass =
+                            tier === 'needs_review'
+                              ? 'tier-weak'
+                              : tier === 'mastered'
+                                ? 'tier-mastered'
+                                : 'tier-improve';
+
+                          return (
+                            <article
+                              key={rec._id}
+                              className={`rec-tile ${badgeClass}`}
+                            >
+                              <div className="rec-tile-top">
+                                <div className="rec-tile-heading">
+                                  <strong>{rec.topic}</strong>
+                                  <span className={`topic-tile-pct ${badgeClass}`}>
+                                    {rec.percentage}%
+                                  </span>
+                                </div>
+                                {rec.course?._id && (
+                                  <Link
+                                    to={`/courses/${rec.course._id}`}
+                                    className="rec-review-link"
+                                  >
+                                    Review &rarr;
+                                  </Link>
+                                )}
+                              </div>
+                              <div className="topic-tile-badges" style={{ marginBottom: '8px' }}>
+                                {rec.course?.title && (
+                                  <span className="topic-course-badge">
+                                    {rec.course.title}
+                                  </span>
+                                )}
+                                <span className={`topic-tier-pill ${badgeClass}`}>
+                                  {badgeText}
+                                </span>
+                              </div>
+                              <p className="rec-tile-msg">{rec.message}</p>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* VIEW 3: Assessment Score History Table */}
+                {analyticsSection === 'history' && (
+                  <div className="card table-card">
+                    <div className="table-wrapper">
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Assessment</th>
+                            <th>Course</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {visibleResults.length === 0 ? (
+                            <tr>
+                              <td colSpan="6" className="empty-state">
+                                No assessments submitted yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            visibleResults.map((r) => (
+                              <tr key={r.id}>
+                                <td>
+                                  <strong>{r.assessmentTitle}</strong>
+                                  <div className="mini-subtext">
+                                    {r.assessmentType.toUpperCase()}
+                                  </div>
+                                </td>
+                                <td>{r.courseTitle}</td>
+                                <td>
+                                  {r.score}/{r.totalQuestions} ({r.percentage}%)
+                                </td>
+                                <td>
+                                  <span
+                                    className={`status-badge ${
+                                      r.passed ? 'status-active' : 'status-rejected'
+                                    }`}
+                                  >
+                                    {r.passed ? 'PASSED' : 'FAILED'}
+                                  </span>
+                                </td>
+                                <td>
+                                  {new Date(r.submittedAt).toLocaleDateString()}
+                                </td>
+                                <td>
+                                  {r.assessmentId && (
+                                    <Link
+                                      to={`/assessments/${r.assessmentId}/take`}
+                                      className={`btn btn-sm ${
+                                        r.assessmentType === 'final' && r.passed
+                                          ? 'btn-primary'
+                                          : 'btn-outline'
+                                      }`}
+                                    >
+                                      {r.assessmentType === 'final' && r.passed
+                                        ? 'Certificate'
+                                        : 'View'}
+                                    </Link>
+                                  )}
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 )}
               </div>
-              <div className="table-wrapper">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Assessment</th>
-                      <th>Course</th>
-                      <th>Score</th>
-                      <th>Status</th>
-                      <th>Date</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {analytics.recentResults.length === 0 ? (
-                      <tr>
-                        <td colSpan="6" className="empty-state">
-                          No assessments submitted yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      analytics.recentResults.map((r) => (
-                        <tr key={r.id}>
-                          <td>
-                            <strong>{r.assessmentTitle}</strong>
-                            <div className="mini-subtext">
-                              {r.assessmentType.toUpperCase()}
-                            </div>
-                          </td>
-                          <td>{r.courseTitle}</td>
-                          <td>
-                            {r.score}/{r.totalQuestions} ({r.percentage}%)
-                          </td>
-                          <td>
-                            <span
-                              className={`status-badge ${
-                                r.passed ? 'status-active' : 'status-rejected'
-                              }`}
-                            >
-                              {r.passed ? 'PASSED' : 'FAILED'}
-                            </span>
-                          </td>
-                          <td>
-                            {new Date(r.submittedAt).toLocaleDateString()}
-                          </td>
-                          <td>
-                            {r.assessmentId && (
-                              <Link
-                                to={`/assessments/${r.assessmentId}/take`}
-                                className={`btn btn-sm ${
-                                  r.assessmentType === 'final' && r.passed
-                                    ? 'btn-primary'
-                                    : 'btn-outline'
-                                }`}
-                              >
-                                {r.assessmentType === 'final' && r.passed
-                                  ? 'Certificate'
-                                  : 'View'}
-                              </Link>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+            );
+          })()
         ) : (
           <div>
             <div style={{ marginBottom: '16px', textAlign: 'right' }}>

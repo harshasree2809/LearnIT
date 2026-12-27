@@ -43,13 +43,22 @@ const getStudentAnalytics = async (req, res) => {
               completedAssessmentsCount
           );
 
-    // Aggregate topic-wise accuracy across all assessments taken
+    // Aggregate topic-wise accuracy per (course, topic) so students always see which course each topic belongs to
     const topicMap = new Map();
     for (const r of results) {
+      const courseId = r.course?._id ? String(r.course._id) : '';
+      const courseTitle = r.course?.title || 'Course';
       for (const tp of r.topicPerformance || []) {
-        const key = tp.topic || 'General';
+        const topicName = tp.topic || 'General';
+        const key = `${courseId}::${topicName}`;
         if (!topicMap.has(key)) {
-          topicMap.set(key, { topic: key, correct: 0, total: 0 });
+          topicMap.set(key, {
+            topic: topicName,
+            courseId,
+            courseTitle,
+            correct: 0,
+            total: 0,
+          });
         }
         const entry = topicMap.get(key);
         entry.correct += tp.correct;
