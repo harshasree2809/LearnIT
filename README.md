@@ -176,3 +176,24 @@ npm run preview
 - [x] Demo dataset across all three roles
 
 ---
+---
+
+## AI Usage Declaration
+
+1. **Product AI Integration (Runtime):** Uses **Google Gemini API** inside `backend/config/gemini.js` to:
+   - Generate MCQ drafts from topic details, difficulty, stored text notes/descriptions, or General Quiz custom matter (saved as `pending` for instructor approval).
+   - Polish short, encouraging personalized recommendations **after** deterministic backend logic classifies the score tier (with a built-in fallback message if AI is unavailable).
+2. **Development Assistance:** AI tools were used as a learning and productivity aid for structuring code, styling UI components, and debugging. All logic, security checks, and deployment steps were reviewed and tested for individual explanation.
+
+---
+
+## Assumptions & Known Limitations
+
+- **No Public Admin Registration:** Admin accounts are added directly in MongoDB for security.
+- **Media Storage:** PDFs and YouTube videos are stored as lightweight URLs instead of large binary files inside MongoDB; profile photos are uploaded to **Cloudinary**.
+- **AI Input Scope:** Gemini reads stored topic descriptions, text notes (`contentText`), material titles/descriptions, and custom General Quiz matter. It does **not** automatically transcribe YouTube videos or scrape external PDFs/webpages.
+- **In-App Chat Sync:** Uses clean polling rather than WebSockets to keep deployment simple on free-tier hosting.
+- **Email Alerts:** SMTP/password-reset emails are not implemented; enrollment notifications live inside the app.
+- **Free-Tier Hosting:** First request on Render free tier may occasionally take 20–50 seconds if idle without keep-alive pings.
+
+---
