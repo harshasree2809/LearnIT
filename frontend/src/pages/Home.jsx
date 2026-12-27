@@ -164,11 +164,15 @@ const roles = [
   },
 ];
 
-const quickHighlights = [
-  { value: '3', label: 'Role-Based Portals' },
-  { value: '10h', label: 'Review Cooldown (<50%)' },
-  { value: '80%+', label: 'Quiz Mastery Lock' },
-  { value: '1-Shot', label: 'Final Assessment Cycle' },
+const marqueeItems = [
+  { icon: '✨', label: 'AI-Powered Quizzes', tone: 'purple' },
+  { icon: '🎬', label: 'Video Lessons', tone: 'blue' },
+  { icon: '⏱️', label: 'Refresh-Safe Timer', tone: 'amber' },
+  { icon: '💡', label: 'Gentle Study Tips', tone: 'pink' },
+  { icon: '💬', label: 'Live Q&A Chat', tone: 'teal' },
+  { icon: '🏆', label: 'Cute Certificates', tone: 'gold' },
+  { icon: '📚', label: 'Bite-Sized Topics', tone: 'indigo' },
+  { icon: '🎯', label: 'Smart Retake Rules', tone: 'rose' },
 ];
 
 function Home() {
@@ -182,14 +186,15 @@ function Home() {
         <FloatingDecor variant="hero" />
         <div className="container hero-grid-learnit">
           <div className="hero-content">
-            <span className="hero-pill">LearnIT &bull; AI Learning &amp; Analytics</span>
+            <span className="hero-pill">LearnIT &bull; Learn, Quiz &amp; Grow</span>
             <h1>
-              Empowering Better Learning{' '}
-              <span className="hero-gradient-text">Through Data &amp; AI</span>
+              Where Curiosity
+              <br />
+              <span className="hero-gradient-text">Meets Smart AI</span>
             </h1>
             <p className="hero-subtitle">
-              Structured courses, human-reviewed AI quizzes, live Q&amp;A sessions,
-              and encouraging analytics — all in one cozy smart workspace.
+              Read at your pace, practice with smart quizzes, earn cute
+              certificates, and watch your skills shine every day.
             </p>
             <div className="hero-actions">
               <Link to={dashboardPath} className="btn btn-primary">
@@ -202,15 +207,15 @@ function Home() {
             <div className="hero-highlights">
               <span className="hero-highlight-item">
                 <span className="hero-dot" aria-hidden="true" />
-                AI-Reviewed Quizzes
+                Bite-Sized Lessons
               </span>
               <span className="hero-highlight-item">
                 <span className="hero-dot" aria-hidden="true" />
-                Live Sessions &amp; Chat
+                Friendly Quizzes
               </span>
               <span className="hero-highlight-item">
                 <span className="hero-dot" aria-hidden="true" />
-                Smart Retake Rules
+                Instant Certificates
               </span>
             </div>
           </div>
@@ -224,16 +229,24 @@ function Home() {
         </div>
       </section>
 
-      {/* Quick Platform Highlights Strip */}
-      <section className="landing-strip-wrap">
+      {/* Infinite Scrolling Marquee Ribbon */}
+      <section className="landing-strip-wrap" aria-label="Platform highlights">
         <div className="container">
-          <div className="landing-strip">
-            {quickHighlights.map((item) => (
-              <div key={item.label} className="landing-strip-item">
-                <strong>{item.value}</strong>
-                <span>{item.label}</span>
-              </div>
-            ))}
+          <div className="landing-marquee-card">
+            <div className="landing-marquee-track">
+              {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+                <span
+                  key={`${item.label}-${idx}`}
+                  className={`marquee-pill tone-${item.tone}`}
+                  aria-hidden={idx >= marqueeItems.length ? 'true' : undefined}
+                >
+                  <span className="marquee-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
