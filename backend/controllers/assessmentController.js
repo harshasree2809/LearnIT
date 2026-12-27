@@ -34,6 +34,7 @@ const createAssessment = async (req, res) => {
       topicId,
       title,
       type,
+      customPrompt,
       durationMinutes,
       passingMarks,
       resultReleased,
@@ -45,10 +46,10 @@ const createAssessment = async (req, res) => {
         .json({ message: 'courseId, title, and type are required.' });
     }
 
-    if (!['topic', 'final'].includes(type)) {
+    if (!['topic', 'general', 'final'].includes(type)) {
       return res
         .status(400)
-        .json({ message: 'Type must be either "topic" or "final".' });
+        .json({ message: 'Type must be "topic", "general", or "final".' });
     }
 
     const course = await Course.findById(courseId);
@@ -81,6 +82,10 @@ const createAssessment = async (req, res) => {
       topic: validTopicId,
       title: title.trim(),
       type,
+      customPrompt:
+        type === 'general' && typeof customPrompt === 'string'
+          ? customPrompt.trim().slice(0, 3000)
+          : '',
       durationMinutes: Number(durationMinutes) || 15,
       passingMarks:
         passingMarks !== undefined ? Math.min(100, Math.max(0, Number(passingMarks))) : 50,
@@ -93,7 +98,9 @@ const createAssessment = async (req, res) => {
       message:
         type === 'final'
           ? 'Final assessment created! Add and approve questions before publishing.'
-          : 'Topic quiz created! Add and approve questions before publishing.',
+          : type === 'general'
+            ? 'General quiz created! Generate or add questions below before publishing.'
+            : 'Topic quiz created! Add and approve questions before publishing.',
       assessment: { ...assessment.toObject(), id: assessment._id },
     });
   } catch (error) {
@@ -302,8 +309,11 @@ const updateAssessment = async (req, res) => {
       return res.status(403).json({ message: 'Permission denied.' });
     }
 
-    const { title, durationMinutes, passingMarks, resultReleased } = req.body;
+    const { title, customPrompt, durationMinutes, passingMarks, resultReleased } = req.body;
     if (title !== undefined && title.trim()) assessment.title = title.trim();
+    if (customPrompt !== undefined && typeof customPrompt === 'string') {
+      assessment.customPrompt = customPrompt.trim().slice(0, 3000);
+    }
     if (durationMinutes !== undefined) {
       assessment.durationMinutes = Math.max(1, Number(durationMinutes) || 15);
     }
@@ -563,13 +573,33 @@ const generateAIQuestions = async (req, res) => {
       return res.status(403).json({ message: 'Permission denied.' });
     }
 
-    const { topicRef, difficulty = 'Medium', count = 5, useMaterials = true } =
-      req.body;
+    const {
+      topicRef,
+      customPrompt = '',
+      difficulty = 'Medium',
+      count = 5,
+      useMaterials = true,
+    } = req.body;
 
     const safeCount = Math.min(50, Math.max(1, Number(count) || 5));
     const safeDifficulty = ['Easy', 'Medium', 'Hard'].includes(difficulty)
       ? difficulty
       : 'Medium';
+
+    // Use instructor's custom matter if provided, otherwise fall back to saved assessment.customPrompt
+    const effectiveCustomPrompt =
+      typeof customPrompt === 'string' && customPrompt.trim()
+        ? customPrompt.trim().slice(0, 3000)
+        : (assessment.customPrompt || '').trim();
+
+    if (
+      assessment.type === 'general' &&
+      effectiveCustomPrompt &&
+      effectiveCustomPrompt !== assessment.customPrompt
+    ) {
+      assessment.customPrompt = effectiveCustomPrompt;
+      await assessment.save();
+    }
 
     // Gather topic & learning material context from MongoDB
     let targetTopic = null;
@@ -605,6 +635,7 @@ const generateAIQuestions = async (req, res) => {
       courseTitle: assessment.course.title,
       topicTitle: targetTopic ? targetTopic.title : '',
       topicDescription: targetTopic ? targetTopic.description : '',
+      customPrompt: effectiveCustomPrompt,
       materialNotes,
       difficulty: safeDifficulty,
       count: safeCount,

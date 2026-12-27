@@ -511,7 +511,11 @@ function AssessmentAttempt() {
         <div className="card quiz-topbar">
           <div>
             <span className="section-label">
-              {assessment?.type === 'final' ? 'Final Assessment' : 'Topic Quiz'}
+              {assessment?.type === 'final'
+                ? 'Final Assessment'
+                : assessment?.type === 'general'
+                  ? 'General Quiz'
+                  : 'Topic Quiz'}
             </span>
             <h1 style={{ fontSize: '1.5rem' }}>{assessment?.title}</h1>
             <p className="mini-subtext">
@@ -519,7 +523,9 @@ function AssessmentAttempt() {
               even if you refresh this page.
               {assessment?.type === 'final'
                 ? ' • Final Assessment: 1 attempt per course completion.'
-                : ' • Topic Quiz: <50% = 10h review wait, 50–79% = retry anytime, 80%+ = mastered.'}
+                : assessment?.type === 'general'
+                  ? ' • General Quiz: <50% = 10h review wait, 50–79% = retry anytime, 80%+ = mastered.'
+                  : ' • Topic Quiz: <50% = 10h review wait, 50–79% = retry anytime, 80%+ = mastered.'}
             </p>
           </div>
           <div className={`timer-pill ${isUrgent ? 'urgent' : ''}`}>

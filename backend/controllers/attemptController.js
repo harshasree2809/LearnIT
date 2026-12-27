@@ -114,8 +114,11 @@ const gradeAndSaveResult = async ({
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
 
-  // Set 10-hour cooldown on Topic Quiz when score < 50%
-  if (assessment.type === 'topic' && percentage < 50) {
+  // Set 10-hour cooldown on Topic / General Quiz when score < 50%
+  if (
+    (assessment.type === 'topic' || assessment.type === 'general') &&
+    percentage < 50
+  ) {
     attempt.nextRetryAt = new Date(attempt.submittedAt.getTime() + TEN_HOURS_MS);
   } else {
     attempt.nextRetryAt = null;

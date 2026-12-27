@@ -32,6 +32,7 @@ function AssessmentBuilder() {
   // AI generator form
   const [aiForm, setAiForm] = useState({
     topicRef: '',
+    customPrompt: '',
     difficulty: 'Medium',
     count: 5,
     useMaterials: true,
@@ -59,16 +60,19 @@ function AssessmentBuilder() {
       setCourseTopics(res.data.courseTopics || []);
 
       const defaultTopicId = res.data.assessment.topic?._id || '';
+      const isGeneral = res.data.assessment.type === 'general';
       if (defaultTopicId) {
         setQuestionForm((prev) => ({
           ...prev,
           topicRef: prev.topicRef || defaultTopicId,
         }));
-        setAiForm((prev) => ({
-          ...prev,
-          topicRef: prev.topicRef || defaultTopicId,
-        }));
       }
+      setAiForm((prev) => ({
+        ...prev,
+        topicRef: prev.topicRef || defaultTopicId,
+        customPrompt: prev.customPrompt || res.data.assessment.customPrompt || '',
+        useMaterials: isGeneral ? false : prev.useMaterials,
+      }));
     } catch (err) {
       if (err.response?.status === 401 || err.response?.status === 403) {
         navigate('/login');
@@ -112,6 +116,7 @@ function AssessmentBuilder() {
         `${API_URL}/api/assessments/${assessmentId}/questions/generate-ai`,
         {
           topicRef: aiForm.topicRef || null,
+          customPrompt: aiForm.customPrompt || '',
           difficulty: aiForm.difficulty,
           count: Number(aiForm.count) || 5,
           useMaterials: aiForm.useMaterials,
@@ -323,7 +328,9 @@ function AssessmentBuilder() {
               <span className="section-label">
                 {assessment.type === 'final'
                   ? 'Final Assessment'
-                  : `Topic Quiz • ${assessment.topic?.title || 'Topic'}`}
+                  : assessment.type === 'general'
+                    ? 'General Quiz • Custom Topics'
+                    : `Topic Quiz • ${assessment.topic?.title || 'Topic'}`}
               </span>
               <h1>{assessment.title}</h1>
               <p className="mini-subtext" style={{ marginTop: '6px' }}>
@@ -405,7 +412,11 @@ function AssessmentBuilder() {
                       setAiForm({ ...aiForm, topicRef: e.target.value })
                     }
                   >
-                    <option value="">All Course Topics</option>
+                    <option value="">
+                      {assessment.type === 'general'
+                        ? 'Custom Matter / General Scope'
+                        : 'All Course Topics'}
+                    </option>
                     {courseTopics.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.order}. {t.title}
@@ -446,6 +457,24 @@ function AssessmentBuilder() {
                 </div>
               </div>
 
+              <div className="form-group">
+                <label htmlFor="ai-custom-prompt">
+                  {assessment.type === 'general'
+                    ? 'Custom Topics / Matter (for General Quiz)'
+                    : 'Extra Custom Topics / Matter (Optional)'}
+                </label>
+                <textarea
+                  id="ai-custom-prompt"
+                  rows={3}
+                  className="form-input"
+                  placeholder="e.g. Frontend fundamentals including HTML semantic tags, CSS Flexbox, JavaScript closures, and basic React concepts..."
+                  value={aiForm.customPrompt}
+                  onChange={(e) =>
+                    setAiForm({ ...aiForm, customPrompt: e.target.value })
+                  }
+                />
+              </div>
+
               <label
                 style={{
                   display: 'inline-flex',
@@ -464,7 +493,9 @@ function AssessmentBuilder() {
                     setAiForm({ ...aiForm, useMaterials: e.target.checked })
                   }
                 />
-                Include learning material notes/descriptions for better questions
+                {assessment.type === 'general'
+                  ? 'Also include course learning material notes/descriptions'
+                  : 'Include learning material notes/descriptions for better questions'}
               </label>
 
               <div>

@@ -45,8 +45,8 @@ const evaluateRetakeStatus = ({
     };
   }
 
-  // --- TOPIC QUIZ ---
-  if (assessment.type === 'topic') {
+  // --- TOPIC QUIZ & GENERAL QUIZ ---
+  if (assessment.type === 'topic' || assessment.type === 'general') {
     if (result.percentage >= 80) {
       return {
         canRetake: false,

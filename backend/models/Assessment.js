@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Assessment can be either a Topic Quiz (topic != null) or a Final Assessment (topic == null)
+// Assessment can be a Topic Quiz (topic != null), General Quiz (custom matter), or Final Assessment (topic == null)
 const assessmentSchema = new mongoose.Schema(
   {
     course: {
@@ -8,7 +8,7 @@ const assessmentSchema = new mongoose.Schema(
       ref: 'Course',
       required: true,
     },
-    // null for Final Assessment; ObjectId for a Topic Quiz
+    // null for Final Assessment and General Quiz; ObjectId for a Topic Quiz
     topic: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Topic',
@@ -21,8 +21,14 @@ const assessmentSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['topic', 'final'],
+      enum: ['topic', 'general', 'final'],
       required: true,
+    },
+    // Custom topics / matter typed by the instructor for General Quiz AI generation
+    customPrompt: {
+      type: String,
+      default: '',
+      trim: true,
     },
     durationMinutes: {
       type: Number,

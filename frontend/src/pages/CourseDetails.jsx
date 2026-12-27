@@ -38,6 +38,7 @@ function CourseDetails() {
     title: '',
     type: 'topic',
     topicId: '',
+    customPrompt: '',
     durationMinutes: 15,
     passingMarks: 50,
   });
@@ -1192,6 +1193,7 @@ function CourseDetails() {
                         title: '',
                         type: 'topic',
                         topicId: topics[0]?.id || '',
+                        customPrompt: '',
                         durationMinutes: 10,
                         passingMarks: 50,
                       });
@@ -1205,9 +1207,27 @@ function CourseDetails() {
                     className="btn btn-outline btn-sm"
                     onClick={() => {
                       setAssessmentForm({
+                        title: '',
+                        type: 'general',
+                        topicId: '',
+                        customPrompt: '',
+                        durationMinutes: 15,
+                        passingMarks: 50,
+                      });
+                      setShowAssessmentForm(true);
+                    }}
+                  >
+                    + General Quiz
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      setAssessmentForm({
                         title: `${course.title} Final Assessment`,
                         type: 'final',
                         topicId: '',
+                        customPrompt: '',
                         durationMinutes: 30,
                         passingMarks: 50,
                       });
@@ -1225,7 +1245,9 @@ function CourseDetails() {
                 <h3 style={{ marginBottom: '12px' }}>
                   {assessmentForm.type === 'final'
                     ? 'Create Final Assessment'
-                    : 'Create Topic Quiz'}
+                    : assessmentForm.type === 'general'
+                      ? 'Create General Quiz (Custom Topics / Matter)'
+                      : 'Create Topic Quiz'}
                 </h3>
                 <form onSubmit={handleCreateAssessment}>
                   <div className="form-grid-2">
@@ -1234,7 +1256,11 @@ function CourseDetails() {
                       <input
                         type="text"
                         className="form-input"
-                        placeholder="e.g. Loops Practice Quiz"
+                        placeholder={
+                          assessmentForm.type === 'general'
+                            ? 'e.g. Frontend Practice Quiz'
+                            : 'e.g. Loops Practice Quiz'
+                        }
                         value={assessmentForm.title}
                         onChange={(e) =>
                           setAssessmentForm({
@@ -1298,6 +1324,26 @@ function CourseDetails() {
                       />
                     </div>
                   </div>
+                  {assessmentForm.type === 'general' && (
+                    <div className="form-group">
+                      <label>Custom Topics / Matter for AI Questions (Optional)</label>
+                      <textarea
+                        rows={3}
+                        className="form-input"
+                        placeholder="e.g. Frontend basics covering HTML semantic tags, CSS Flexbox, JavaScript closures, and how React fits into modern web apps."
+                        value={assessmentForm.customPrompt}
+                        onChange={(e) =>
+                          setAssessmentForm({
+                            ...assessmentForm,
+                            customPrompt: e.target.value,
+                          })
+                        }
+                      />
+                      <span className="mini-subtext">
+                        General quizzes are open anytime to enrolled students and do not block the Final Assessment.
+                      </span>
+                    </div>
+                  )}
                   <div className="table-actions">
                     <button type="submit" className="btn btn-primary btn-sm">
                       Create &amp; Add Questions &rarr;
@@ -1318,7 +1364,7 @@ function CourseDetails() {
               <div className="card empty-state-card">
                 <p>
                   {course.canManage
-                    ? 'No assessments yet. Create a Topic Quiz or Final Assessment above.'
+                    ? 'No assessments yet. Create a Topic Quiz, General Quiz, or Final Assessment above.'
                     : 'No published assessments available yet.'}
                 </p>
               </div>
@@ -1339,7 +1385,9 @@ function CourseDetails() {
                           <span className="level-badge">
                             {item.type === 'final'
                               ? 'FINAL ASSESSMENT'
-                              : `TOPIC QUIZ • ${item.topic?.title || 'Topic'}`}
+                              : item.type === 'general'
+                                ? 'GENERAL QUIZ'
+                                : `TOPIC QUIZ • ${item.topic?.title || 'Topic'}`}
                           </span>
                           {course.canManage && (
                             <span
@@ -1357,6 +1405,11 @@ function CourseDetails() {
                           )}
                         </div>
                         <h3 style={{ marginTop: '6px' }}>{item.title}</h3>
+                        {item.type === 'general' && item.customPrompt && (
+                          <p className="mini-subtext" style={{ color: '#4b5563' }}>
+                            Scope: {item.customPrompt.length > 140 ? `${item.customPrompt.slice(0, 140)}…` : item.customPrompt}
+                          </p>
+                        )}
                         <p className="mini-subtext">
                           {item.durationMinutes} mins &bull; Passing:{' '}
                           {item.passingMarks}% &bull; {item.approvedCount} approved{' '}

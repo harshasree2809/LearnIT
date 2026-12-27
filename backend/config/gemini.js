@@ -87,6 +87,7 @@ const generateMcqsWithGemini = async ({
   courseTitle,
   topicTitle,
   topicDescription,
+  customPrompt,
   materialNotes,
   difficulty,
   count,
@@ -99,9 +100,14 @@ const generateMcqsWithGemini = async ({
   const prompt = [
     `Generate exactly ${count} multiple-choice quiz questions (MCQs) in strict JSON format.`,
     `Course: ${courseTitle}`,
+    customPrompt
+      ? `Custom topics / instructor matter to base questions on:\n${customPrompt}`
+      : '',
     topicTitle
       ? `Topic: ${topicTitle}`
-      : 'Scope: Cover key concepts across the course.',
+      : customPrompt
+        ? 'Scope: Focus primarily on the custom topics/matter provided above.'
+        : 'Scope: Cover key concepts across the course.',
     topicDescription ? `Topic description: ${topicDescription}` : '',
     materialNotes ? `Learning material context:\n${materialNotes}` : '',
     `Difficulty level: ${difficulty}`,
@@ -112,7 +118,9 @@ const generateMcqsWithGemini = async ({
     '  "question": string,',
     '  "options": array of exactly 4 short answer strings,',
     '  "correctAnswer": integer 0, 1, 2, or 3 (index of the correct option),',
-    `  "topic": "${topicTitle || 'General'}",`,
+    topicTitle
+      ? `  "topic": "${topicTitle}",`
+      : '  "topic": string (short sub-topic label from the question, e.g. "HTML", "CSS", "React"),',
     `  "difficulty": "${difficulty}"`,
   ]
     .filter(Boolean)
