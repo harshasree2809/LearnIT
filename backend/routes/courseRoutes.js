@@ -16,7 +16,6 @@ const {
   getEnrolledStudents,
 } = require('../controllers/courseController');
 const { protect, requireActive, authorize } = require('../middleware/authMiddleware');
-const upload = require('../middleware/uploadMiddleware');
 const topicRoutes = require('./topicRoutes');
 const {
   getCourseProgress,
@@ -38,12 +37,7 @@ router.get('/enrolled/my', authorize('student'), getMyEnrolledCourses);
 
 // Instructor course management
 router.get('/my', authorize('instructor'), getMyCourses);
-router.post(
-  '/',
-  authorize('instructor'),
-  upload.single('image'),
-  createCourse
-);
+router.post('/', authorize('instructor'), createCourse);
 
 // Single course details, update, delete
 router.get('/:id', getCourseById);

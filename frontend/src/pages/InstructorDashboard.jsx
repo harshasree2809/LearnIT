@@ -21,7 +21,6 @@ function InstructorDashboard() {
     description: '',
     category: '',
     level: 'Beginner',
-    imageUrl: '',
   });
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -96,7 +95,6 @@ function InstructorDashboard() {
         description: '',
         category: '',
         level: 'Beginner',
-        imageUrl: '',
       });
       setShowCreateForm(false);
 
@@ -442,33 +440,18 @@ function InstructorDashboard() {
                   }
                 />
               </div>
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label htmlFor="level">Course Level *</label>
-                  <select
-                    id="level"
-                    className="form-input"
-                    value={formData.level}
-                    onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                  >
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="imageUrl">Course Image URL (optional)</label>
-                  <input
-                    id="imageUrl"
-                    type="url"
-                    className="form-input"
-                    placeholder="https://example.com/course-cover.jpg"
-                    value={formData.imageUrl}
-                    onChange={(e) =>
-                      setFormData({ ...formData, imageUrl: e.target.value })
-                    }
-                  />
-                </div>
+              <div className="form-group">
+                <label htmlFor="level">Course Level *</label>
+                <select
+                  id="level"
+                  className="form-input"
+                  value={formData.level}
+                  onChange={(e) => setFormData({ ...formData, level: e.target.value })}
+                >
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
               </div>
               <button type="submit" className="btn btn-primary" disabled={isSaving}>
                 {isSaving ? 'Creating...' : 'Create & Add Topics →'}

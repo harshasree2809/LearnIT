@@ -27,11 +27,6 @@ const courseSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
-    image: {
-      type: String,
-      trim: true,
-      default: '',
-    },
     // Reference to the Instructor document in MongoDB (NOT just a name string)
     instructor: {
       type: mongoose.Schema.Types.ObjectId,

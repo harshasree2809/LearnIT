@@ -8,10 +8,6 @@ const Question = require('../models/Question');
 const Result = require('../models/Result');
 const Notification = require('../models/Notification');
 const Instructor = require('../models/Instructor');
-const {
-  isCloudinaryConfigured,
-  uploadImageBuffer,
-} = require('../config/cloudinary');
 
 // Helper: parse comma-separated topics into a clean array
 const parseTopics = (topics) => {
@@ -45,7 +41,7 @@ const canManageCourse = (user, course) => {
 // @access  Private (Instructor only)
 const createCourse = async (req, res) => {
   try {
-    const { title, description, category, level, topics, imageUrl } = req.body;
+    const { title, description, category, level, topics } = req.body;
 
     if (!title || !description || !category) {
       return res.status(400).json({
@@ -56,22 +52,6 @@ const createCourse = async (req, res) => {
     const allowedLevels = ['Beginner', 'Intermediate', 'Advanced'];
     const courseLevel = allowedLevels.includes(level) ? level : 'Beginner';
 
-    let image = imageUrl ? imageUrl.trim() : '';
-
-    if (req.file) {
-      if (!isCloudinaryConfigured()) {
-        return res.status(400).json({
-          message:
-            'Cloudinary API Secret is not set yet in backend/.env. Use an image URL or add CLOUDINARY_API_SECRET.',
-        });
-      }
-      const uploadResult = await uploadImageBuffer(
-        req.file.buffer,
-        'learntrack_ai/courses'
-      );
-      image = uploadResult.secure_url;
-    }
-
     // Store the Instructor's MongoDB ObjectId (not just name)
     const course = await Course.create({
       title: title.trim(),
@@ -79,7 +59,6 @@ const createCourse = async (req, res) => {
       category: category.trim(),
       level: courseLevel,
       topics: parseTopics(topics),
-      image,
       instructor: req.user._id,
       status: 'draft',
     });
@@ -289,7 +268,7 @@ const updateCourse = async (req, res) => {
       });
     }
 
-    const { title, description, category, level, topics, image, status } = req.body;
+    const { title, description, category, level, topics, status } = req.body;
 
     if (title !== undefined) course.title = title.trim();
     if (description !== undefined) course.description = description.trim();
@@ -298,7 +277,6 @@ const updateCourse = async (req, res) => {
       course.level = level;
     }
     if (topics !== undefined) course.topics = parseTopics(topics);
-    if (image !== undefined) course.image = image.trim();
     if (status && ['draft', 'published'].includes(status)) {
       course.status = status;
     }
