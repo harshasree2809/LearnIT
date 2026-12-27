@@ -165,14 +165,76 @@ const roles = [
 ];
 
 const marqueeItems = [
-  { icon: '✨', label: 'AI-Powered Quizzes', tone: 'purple' },
-  { icon: '🎬', label: 'Video Lessons', tone: 'blue' },
-  { icon: '⏱️', label: 'Refresh-Safe Timer', tone: 'amber' },
-  { icon: '💡', label: 'Gentle Study Tips', tone: 'pink' },
-  { icon: '💬', label: 'Live Q&A Chat', tone: 'teal' },
-  { icon: '🏆', label: 'Cute Certificates', tone: 'gold' },
-  { icon: '📚', label: 'Bite-Sized Topics', tone: 'indigo' },
-  { icon: '🎯', label: 'Smart Retake Rules', tone: 'rose' },
+  {
+    label: 'AI-Powered Quizzes',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Video Lessons',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="6 4 20 12 6 20 6 4" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Refresh-Safe Timer',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="13" r="8" />
+        <path d="M12 9v4l2.5 1.5" />
+        <path d="M9 2h6" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Personalized Tips',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" />
+        <path d="M9 22h6" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Live Q&A Sessions',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Verified Certificates',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="5" />
+        <path d="M8.5 13 7 22l5-3 5 3-1.5-9" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Bite-Sized Topics',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Smart Retake Rules',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
 ];
 
 function Home() {
@@ -229,23 +291,26 @@ function Home() {
         </div>
       </section>
 
-      {/* Infinite Scrolling Marquee Ribbon */}
+      {/* Sleek Infinite Scrolling Marquee Ribbon */}
       <section className="landing-strip-wrap" aria-label="Platform highlights">
         <div className="container">
           <div className="landing-marquee-card">
-            <div className="landing-marquee-track">
-              {[...marqueeItems, ...marqueeItems].map((item, idx) => (
-                <span
-                  key={`${item.label}-${idx}`}
-                  className={`marquee-pill tone-${item.tone}`}
-                  aria-hidden={idx >= marqueeItems.length ? 'true' : undefined}
-                >
-                  <span className="marquee-icon" aria-hidden="true">
-                    {item.icon}
+            <div className="landing-marquee-viewport">
+              <div className="landing-marquee-track">
+                {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+                  <span
+                    key={`${item.label}-${idx}`}
+                    className="marquee-item"
+                    aria-hidden={idx >= marqueeItems.length ? 'true' : undefined}
+                  >
+                    <span className="marquee-icon-chip" aria-hidden="true">
+                      {item.icon}
+                    </span>
+                    <span className="marquee-text">{item.label}</span>
+                    <span className="marquee-sep" aria-hidden="true" />
                   </span>
-                  {item.label}
-                </span>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
